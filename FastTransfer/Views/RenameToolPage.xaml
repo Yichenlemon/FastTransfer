@@ -1,0 +1,373 @@
+<Page
+    x:Class="FastTransfer.Views.RenameToolPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FastTransfer.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Loaded="OnPageLoaded">
+
+    <Grid Padding="28,20,28,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 页头 -->
+        <StackPanel Spacing="4">
+            <TextBlock Text="批量超级重命名" Style="{StaticResource PageTitleText}" />
+            <TextBlock Text="多规则叠加：查找替换 / 清理 / 前后缀 / 定位插入 / 自动编号 / 扩展名 / 大小写，并可插入跨平台通用 Unicode 字符"
+                       Style="{StaticResource PageSubtitleText}" />
+        </StackPanel>
+
+        <!-- 文件源 -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="16">
+            <Grid ColumnSpacing="12" RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="选择文件" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                <TextBlock x:Name="SourceSummaryText" Grid.Column="1"
+                           FontSize="12" TextTrimming="CharacterEllipsis"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="选择文件" Click="OnPickFiles" Style="{StaticResource SoftButtonStyle}" />
+                <Button Grid.Column="3" Content="选择文件夹" Click="OnPickFolder" Style="{StaticResource SoftButtonStyle}" MinWidth="110" />
+                <Button Grid.Column="4" Content="清空" Click="OnClear" Style="{StaticResource SoftButtonStyle}" MinWidth="80" />
+
+                <!-- 文件列表（可见、可拖拽、可移除单个） -->
+                <ListView x:Name="FileListView" Grid.Row="1" Grid.ColumnSpan="5"
+                          Margin="0,4,0,0"
+                          Height="80"
+                          SelectionMode="None"
+                          AllowDrop="True"
+                          DragOver="OnFileListDragOver"
+                          Drop="OnFileListDrop"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="MinHeight" Value="32" />
+                            <Setter Property="Padding" Value="6,2" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding}" FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="移除"
+                                        Click="OnRemoveFile"
+                                        Tag="{Binding}"
+                                        Style="{StaticResource SoftButtonStyle}"
+                                        MinWidth="50" Padding="8,2" FontSize="11" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="5"
+                           Text="支持从资源管理器拖拽文件/文件夹到此列表"
+                           FontSize="11"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- 规则栈区 -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="400">
+                <StackPanel Spacing="12">
+
+                    <!-- 添加规则 -->
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <ComboBox x:Name="KindBox" MinWidth="180" VerticalAlignment="Center">
+                            <ComboBoxItem Content="查找替换" />
+                            <ComboBoxItem Content="去除 / 清理" />
+                            <ComboBoxItem Content="加前缀" />
+                            <ComboBoxItem Content="加后缀" />
+                            <ComboBoxItem Content="定位插入" />
+                            <ComboBoxItem Content="自动编号" />
+                            <ComboBoxItem Content="修改扩展名" />
+                            <ComboBoxItem Content="大小写转换" />
+                        </ComboBox>
+                        <Button Content="＋ 添加规则" Click="OnAddRule" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" />
+                        <TextBlock Text="从列表添加规则，可多条按顺序叠加" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+
+                    <!-- 规则列表（含启用复选框） -->
+                    <ListView x:Name="RuleList" MaxHeight="140"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              SelectionChanged="OnRuleSelected">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="MinHeight" Value="34" />
+                                <Setter Property="Padding" Value="10,4" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox x:Name="RuleEnableCheck" Grid.Column="0"
+                                              IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                              Checked="OnRuleEnabledToggled" Unchecked="OnRuleEnabledToggled"
+                                              VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="13"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <!-- 选中规则的通用操作 -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="↑ 上移" Click="OnMoveUp" Style="{StaticResource SoftButtonStyle}" />
+                        <Button Content="↓ 下移" Click="OnMoveDown" Style="{StaticResource SoftButtonStyle}" />
+                        <Button Content="删除" Click="OnDeleteRule" Style="{StaticResource SoftButtonStyle}" />
+                        <Button Content="清空规则" Click="OnClearRules" Style="{StaticResource SoftButtonStyle}" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="RuleKindTitle" Text="未选择规则" Style="{StaticResource SectionTitleText}" FontSize="15" />
+
+                    <!-- 查找替换 -->
+                    <StackPanel x:Name="ReplaceGroup" Spacing="6">
+                        <TextBox x:Name="FindRuleBox" PlaceholderText="查找内容" Header="查找" TextChanged="ParamTextChanged" />
+                        <TextBox x:Name="ReplaceValBox" PlaceholderText="替换为（留空 = 删除）" Header="替换为" TextChanged="ParamTextChanged" />
+                    </StackPanel>
+
+                    <!-- 去除 / 清理 -->
+                    <StackPanel x:Name="CleanGroup">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <CheckBox x:Name="CleanSpaces" Content="去除空格" Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                            <CheckBox x:Name="CleanBrackets" Content="去除方括号 [ ]" Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                            <CheckBox x:Name="CleanParens" Content="去除圆括号 ( ) 及其内容" Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                            <CheckBox x:Name="CleanChars" Content="去除非法字符" Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 前后缀 -->
+                    <StackPanel x:Name="AffixGroup">
+                        <TextBox x:Name="AffixText" PlaceholderText="要加的内容" Header="前缀 / 后缀" TextChanged="ParamTextChanged" />
+                    </StackPanel>
+
+                    <!-- 定位插入 -->
+                    <StackPanel x:Name="InsertGroup">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBox x:Name="InsertTextBox" PlaceholderText="插入的字符" Header="插入内容" MinWidth="180"
+                                     TextChanged="ParamTextChanged" />
+                            <NumberBox x:Name="InsertIndexBox" Minimum="0" Header="位置（0=开头）"
+                                       SpinButtonPlacementMode="Compact" MinWidth="140" Margin="0,4,0,0"
+                                       ValueChanged="ParamNumChanged" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 自动编号 -->
+                    <StackPanel x:Name="NumberGroup">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <NumberBox x:Name="NumberStartBox" Minimum="0" Header="起始"
+                                       SpinButtonPlacementMode="Compact" MinWidth="100" ValueChanged="ParamNumChanged" />
+                            <NumberBox x:Name="NumberDigitsBox" Minimum="1" Maximum="6" Header="位数"
+                                       SpinButtonPlacementMode="Compact" MinWidth="100" ValueChanged="ParamNumChanged" />
+                            <TextBox x:Name="NumberSepBox" Text="_" MaxLength="8" Header="连接符" MinWidth="80"
+                                     TextChanged="ParamTextChanged" />
+                        </StackPanel>
+                        <CheckBox x:Name="NumberBefore" Content="编号放前面（否则放末尾）" Margin="0,6,0,0"
+                                  Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                    </StackPanel>
+
+                    <!-- 扩展名 -->
+                    <StackPanel x:Name="ExtGroup">
+                        <TextBox x:Name="ExtRuleBox" PlaceholderText="新扩展名，如 mp4（不带点）"
+                                 Header="扩展名（留空且勾选下方 = 移除扩展名）" TextChanged="ParamTextChanged" />
+                        <CheckBox x:Name="RemoveExt" Content="移除所有扩展名" Margin="0,6,0,0"
+                                  Checked="ParamBoxChanged" Unchecked="ParamBoxChanged" />
+                    </StackPanel>
+
+                    <!-- 大小写 -->
+                    <StackPanel x:Name="CaseGroup">
+                        <ComboBox x:Name="CaseBox" HorizontalAlignment="Stretch" SelectionChanged="ParamSelectionChanged">
+                            <ComboBoxItem Content="全部小写" />
+                            <ComboBoxItem Content="全部大写" />
+                            <ComboBoxItem Content="首字母大写" />
+                            <ComboBoxItem Content="每个单词首字母大写（标题）" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Unicode 字符面板（分类） -->
+                    <StackPanel>
+                        <TextBlock Text="向当前规则的文本框追加跨平台通用 Unicode 字符：" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TabView x:Name="UnicodeTabs" Margin="0,6,0,0">
+                            <TabView.TabItems>
+                                <TabViewItem Header="常用">
+                                    <ItemsControl x:Name="UnicodeCommonPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                                <TabViewItem Header="装饰">
+                                    <ItemsControl x:Name="UnicodeDecorPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                                <TabViewItem Header="箭头/线型">
+                                    <ItemsControl x:Name="UnicodeArrowPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                                <TabViewItem Header="数字/编号">
+                                    <ItemsControl x:Name="UnicodeNumberPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                                <TabViewItem Header="括号/框">
+                                    <ItemsControl x:Name="UnicodeBracketPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                                <TabViewItem Header="品牌/特殊">
+                                    <ItemsControl x:Name="UnicodeSpecialPanel" Margin="0,4,0,8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding}" Click="OnCharClick" Style="{StaticResource SoftButtonStyle}"
+                                                        MinWidth="0" MinHeight="36" Padding="8,2" FontSize="15" HorizontalAlignment="Stretch" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid Orientation="Horizontal" ItemWidth="46" ItemHeight="40" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </TabViewItem>
+                            </TabView.TabItems>
+                        </TabView>
+                    </StackPanel>
+
+                    <!-- 操作栏 -->
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="ApplyBtn" Content="应用重命名" Click="OnApply" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" />
+                        <Button x:Name="UndoBtn" Content="撤销" Click="OnUndo" IsEnabled="False" Style="{StaticResource SoftButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 预览 -->
+        <Grid Grid.Row="3" RowSpacing="6">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="实时预览（原文件 → 新文件，随规则栈与参数即时刷新）" Style="{StaticResource SectionTitleText}" />
+            <ListView x:Name="PreviewList" Grid.Row="1"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      SelectionMode="None">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="MinHeight" Value="32" />
+                        <Setter Property="Padding" Value="6,2" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="3*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding IndexText}" FontSize="12" MinWidth="34"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding OldName}" FontSize="12"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="2" Text="→" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Grid.Column="3" Text="{Binding NewName}"
+                                       Foreground="{Binding NameBrush}"
+                                       FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <InfoBar x:Name="NoticeBar" Grid.Row="3" IsOpen="False" IsClosable="True" VerticalAlignment="Top" />
+    </Grid>
+</Page>

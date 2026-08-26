@@ -1,0 +1,20 @@
+# 构建输出
+bin/
+obj/
+
+# IDE / 用户文件
+.vs/
+*.user
+*.suo
+.vscode/
+
+# 日志
+*.log
+
+# Startup 错误
+startup-error.log
+
+# 临时 / 备份
+*.tmp
+*.bak
+.DS_Store
