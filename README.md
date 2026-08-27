@@ -151,12 +151,16 @@ FastTransfer2/
 
 ## 📜 版本历史
 
-| 版本 | 分支 | 说明 |
-|------|------|------|
-| **v2.0.0** | `master` | 全新重构版：WinUI 3 现代化界面、三通道传输引擎、可视化自动化工作流、FTS5 全局搜索、增强批量重命名（当前版本） |
-| **v1.x** | `v1` | 初代版本：基础跨设备传输、MTP/ADB 支持、简单文件管理、自动化服务（存档保留于 `v1` 分支） |
+> **Latest** 为 **v2.0.0**（master 分支），v1 作为历史存档标记为 **Pre-release**（预发布）。
 
-> v1 源码保留在 [v1 分支](https://github.com/Yichenlemon/FastTransfer/tree/v1)。
+| 版本 | 分支 / Tag | Release 状态 | 说明 |
+|------|-----------|--------------|------|
+| **v2.0.0** | `master` | ✅ Latest（正式版） | 全新重构版：WinUI 3 现代化界面、三通道传输引擎、可视化自动化工作流、FTS5 全局搜索、增强批量重命名 |
+| **v1.0.0** | `v1` / `v1.0.0` | 🔄 Pre-release（存档） | 初代版本：基础跨设备传输、MTP/ADB 支持、简单文件管理、自动化服务 |
+
+> v1 源码保留在 [v1 分支](https://github.com/Yichenlemon/FastTransfer/tree/v1)，Release 位于 [v1.0.0](https://github.com/Yichenlemon/FastTransfer/releases/tag/v1.0.0)。
+
+**v1 → v2 主要变化**：三通道传输引擎（ADB 多设备并发 + tar 流式、WPD 独立 STA 线程、断点续传）、双栏多标签文件管理器、多线程 FTS5 全局搜索、增强批量重命名、可视化自动化工作流画布、自包含免安装打包。详细对比见 [Releases 说明](https://github.com/Yichenlemon/FastTransfer/releases/tag/v2.0.0)。
 
 ---
 
