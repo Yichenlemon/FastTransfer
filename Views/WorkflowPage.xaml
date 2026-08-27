@@ -1,0 +1,113 @@
+<Page
+    x:Class="FastTransfer.Views.WorkflowPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <Style x:Key="ToolBtn" TargetType="Button">
+            <Setter Property="MinWidth" Value="64" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /> <!-- 工具栏 -->
+            <RowDefinition Height="Auto" /> <!-- 触发 -->
+            <RowDefinition Height="*" />    <!-- 编辑器 + 日志 -->
+            <RowDefinition Height="Auto" /> <!-- InfoBar -->
+        </Grid.RowDefinitions>
+
+        <!-- 顶部工具栏 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBox x:Name="WfNameBox" Header="工作流名称" Width="200" PlaceholderText="输入名称" />
+            <TextBlock x:Name="SrcHint" Text="已从文件管理器设为源目录" Visibility="Collapsed"
+                       Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                       VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+            <Button Style="{StaticResource ToolBtn}" Content="新建" Click="OnNew" />
+            <Button Style="{StaticResource ToolBtn}" Content="保存" Click="OnSave" />
+            <ComboBox x:Name="LoadBox" MinWidth="180" DisplayMemberPath="Name" PlaceholderText="选择要加载的工作流" SelectionChanged="OnLoadSelectionChanged" />
+            <Button Style="{StaticResource ToolBtn}" Content="删除" Click="OnDelete" />
+            <muxc:AppBarSeparator />
+            <Button x:Name="RunBtn" Style="{StaticResource ToolBtn}" Content="运行" Click="OnRun" />
+            <Button x:Name="TrialBtn" Style="{StaticResource ToolBtn}" Content="试运行" Click="OnTrialRun" />
+            <Button x:Name="PauseBtn" Style="{StaticResource ToolBtn}" Content="暂停" Click="OnPause" />
+            <Button x:Name="ContinueBtn" Style="{StaticResource ToolBtn}" Content="继续" Click="OnContinue" />
+            <Button x:Name="StepBtn" Style="{StaticResource ToolBtn}" Content="单步" Click="OnStep" />
+            <Button x:Name="StopBtn" Style="{StaticResource ToolBtn}" Content="停止" Click="OnStop" />
+        </StackPanel>
+
+        <!-- 触发区 -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,10,0,10" Padding="12">
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <muxc:ComboBox x:Name="TriggerBox" Header="触发方式" SelectedIndex="0" SelectionChanged="OnTriggerChanged">
+                    <muxc:ComboBoxItem Content="手动" Tag="Manual" />
+                    <muxc:ComboBoxItem Content="定时" Tag="Schedule" />
+                    <muxc:ComboBoxItem Content="文件变动" Tag="FileChanged" />
+                    <muxc:ComboBoxItem Content="设备插入" Tag="DeviceInserted" />
+                    <muxc:ComboBoxItem Content="轮询" Tag="Polling" />
+                </muxc:ComboBox>
+                <TextBox x:Name="TriggerCronBox" Header="定时 Cron(如 0 8 * * *)" Width="170" Visibility="Collapsed" />
+                <TextBox x:Name="TriggerPathBox" Header="监听路径" Width="220" Visibility="Collapsed" />
+                <muxc:NumberBox x:Name="TriggerIntervalBox" Header="间隔(秒)" Minimum="1" Maximum="86400" Visibility="Collapsed" SpinButtonPlacementMode="Compact" Width="120" />
+            </StackPanel>
+        </Border>
+
+        <!-- 编辑器 + 日志 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：模板/节点类型 -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="添加节点" Style="{StaticResource CardTitle}" />
+                    <TextBlock Grid.Row="1" Text="双击条目或点按钮加入工作流。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <ListView x:Name="TemplateList" Grid.Row="2" SelectionMode="Single" DoubleTapped="OnTemplateDoubleTapped" />
+                    <Button Grid.Row="3" Content="添加选中 →" Margin="0,10,0,0" Click="OnAddFromTemplate" />
+                </Grid>
+            </Border>
+
+            <!-- 右侧：节点流 + 日志 -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="160" />
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" x:Name="NodeScroll" VerticalScrollBarVisibility="Auto" Padding="0,0,6,8">
+                    <StackPanel x:Name="NodePanel" Spacing="8" />
+                </ScrollViewer>
+
+                <Button Grid.Row="1" Content="＋ 添加根节点" HorizontalAlignment="Left" Click="OnAddRoot" />
+
+                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="运行日志（含每节点实时高亮与结果）" Style="{StaticResource CardTitle}" />
+                        <muxc:ListView Grid.Row="1" x:Name="LogList" ItemsSource="{x:Bind LogItems}" SelectionMode="None" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <muxc:InfoBar x:Name="WfInfo" Grid.Row="3" IsOpen="False" IsClosable="True" Margin="0,10,0,0" />
+    </Grid>
+</Page>

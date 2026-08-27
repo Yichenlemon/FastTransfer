@@ -1,0 +1,357 @@
+<Page
+    x:Class="FastTransfer.Views.RenameToolPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:FastTransfer.Views"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="MinWidth" Value="86" />
+        </Style>
+        <Style x:Key="CompactBtn" TargetType="Button">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+
+        <!-- 规则行：启用开关 + 摘要 -->
+        <DataTemplate x:Key="RuleRowTemplate">
+            <Grid Padding="0,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Rule.Enabled, Mode=TwoWay}" AutomationProperties.Name="启用规则"
+                          VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- 预览行：原名 → 新名（冲突高亮） -->
+        <DataTemplate x:Key="PreviewRowTemplate">
+            <Grid Padding="4,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="44" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Original}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="→" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="2" Text="{Binding Candidate}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{Binding ConflictBrush}" FontWeight="{Binding CandidateWeight}" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="批量重命名" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="配置多规则重命名栈 → 实时预览冲突 → 真正落盘并支持撤销。"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- 主体：左=目录+规则+编辑器，右=实时预览 -->
+        <Grid Grid.Row="1" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="500" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左栏 -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="10">
+                    <!-- 目录选择 -->
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="目标目录" FontWeight="SemiBold" />
+                            <Grid ColumnSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="DirBox" PlaceholderText="目录路径，回车加载" MinWidth="140"
+                                         KeyDown="OnDirKeyDown" />
+                                <Button x:Name="BrowseBtn" Grid.Column="1" Click="OnBrowse"
+                                        ToolTipService.ToolTip="选择目录">
+                                    <FontIcon Glyph="&#xE838;" FontSize="14" />
+                                </Button>
+                            </Grid>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleSwitch Grid.Column="0" x:Name="RecurseSwitch" Header="包含子目录"
+                                              OnContent="" OffContent="" Toggled="OnReloadToggle" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="仅重命名指定扩展名（留空=全部，分号分隔）" FontSize="11"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBox x:Name="ExtFilterBox" PlaceholderText="如 .jpg;.png 或 jpg" TextChanged="OnExtFilterChanged" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 规则列表 + 工具栏 -->
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="规则列表" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Click="OnAddRule" Style="{StaticResource CompactBtn}"
+                                        ToolTipService.ToolTip="添加规则">
+                                    <FontIcon Glyph="&#xE710;" FontSize="14" />
+                                </Button>
+                            </Grid>
+
+                            <Grid ColumnSpacing="4" Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Click="OnDeleteRule">删除</Button>
+                                <Button Grid.Column="1" Click="OnUndo">撤销</Button>
+                            </Grid>
+                            <TextBlock Text="可拖动规则行调整执行顺序" FontSize="11"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                            <ListView x:Name="RulesList" MaxHeight="180" SelectionMode="Single"
+                                      AllowDrop="True" CanReorderItems="True"
+                                      ItemTemplate="{StaticResource RuleRowTemplate}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 规则编辑器 -->
+                    <Border Style="{StaticResource Card}" Padding="10">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="规则配置" FontWeight="SemiBold" />
+                            <TextBlock x:Name="NoSelectionHint" Text="选择一条规则进行配置"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel x:Name="EditorPanel" Visibility="Collapsed" Spacing="8">
+
+                                <!-- 类型 -->
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="类型" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox x:Name="TypeCombo" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              SelectionChanged="OnTypeChanged" />
+                                </Grid>
+
+                                <!-- 查找替换 -->
+                                <StackPanel x:Name="FindGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="查找" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="FindBox" Grid.Column="1" TextChanged="OnFindText" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="替换为" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="ReplaceBox" Grid.Column="1" TextChanged="OnReplaceText" />
+                                    </Grid>
+                                    <CheckBox x:Name="RegexBox" Content="使用正则表达式替换（如 \d{4} ~ 匹配四位数字）"
+                                              Checked="OnAnyRuleParam" Unchecked="OnAnyRuleParam" />
+                                </StackPanel>
+
+                                <!-- 清理 -->
+                                <StackPanel x:Name="TrimGroup" Spacing="4">
+                                    <CheckBox x:Name="TrimSpacesCheck" Content="压缩多余空白并去除首尾空格"
+                                              Checked="OnAnyRuleParam" Unchecked="OnAnyRuleParam" />
+                                    <CheckBox x:Name="TrimSymbolCheck" Content="合并重复符号（_  - 空格）"
+                                              Checked="OnAnyRuleParam" Unchecked="OnAnyRuleParam" />
+                                </StackPanel>
+
+                                <!-- 前后缀 -->
+                                <StackPanel x:Name="PrefGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="前缀" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="PrefixBox" Grid.Column="1" TextChanged="OnPrefixText" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="后缀" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="SuffixBox" Grid.Column="1" TextChanged="OnSuffixText" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 定位插入 -->
+                                <StackPanel x:Name="InsertGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="插入位置" Style="{StaticResource FieldLabel}" />
+                                        <NumberBox x:Name="InsertIndexNum" Grid.Column="1" HorizontalAlignment="Stretch"
+                                                   Minimum="0" Maximum="1024" SpinButtonPlacementMode="Compact"
+                                                   ValueChanged="OnInsertIndexChanged" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="插入文本" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="InsertTextBox" Grid.Column="1" TextChanged="OnInsertText" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 自动编号 -->
+                                <StackPanel x:Name="NumGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="起始" Style="{StaticResource FieldLabel}" />
+                                        <NumberBox x:Name="NumStart" Grid.Column="1" Minimum="0" Maximum="100000"
+                                                   SpinButtonPlacementMode="Compact" ValueChanged="OnNumStartChanged" />
+                                        <TextBlock Grid.Column="2" Text="步进" Style="{StaticResource FieldLabel}" Margin="8,0,0,0" />
+                                        <NumberBox x:Name="NumStep" Grid.Column="3" Minimum="1" Maximum="100000"
+                                                   SpinButtonPlacementMode="Compact" ValueChanged="OnNumStepChanged" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="位数" Style="{StaticResource FieldLabel}" />
+                                        <NumberBox x:Name="NumDigits" Grid.Column="1" Minimum="1" Maximum="10"
+                                                   SpinButtonPlacementMode="Compact" ValueChanged="OnNumDigitsChanged" />
+                                    </Grid>
+                                    <CheckBox x:Name="NumBeforeExt" Content="编号加在扩展名前"
+                                              Checked="OnAnyRuleParam" Unchecked="OnAnyRuleParam" />
+                                </StackPanel>
+
+                                <!-- 扩展名 -->
+                                <StackPanel x:Name="ExtGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="扩展名" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="ExtBox" Grid.Column="1" TextChanged="OnExtText" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 大小写 -->
+                                <StackPanel x:Name="CaseGroup" Spacing="4">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="模式" Style="{StaticResource FieldLabel}" />
+                                        <ComboBox x:Name="CaseCombo" Grid.Column="1" HorizontalAlignment="Stretch"
+                                                  SelectionChanged="OnCaseChanged" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- 插入 Unicode -->
+                                <StackPanel x:Name="UniGroup" Spacing="8">
+                                    <Grid ColumnSpacing="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="追加字符" Style="{StaticResource FieldLabel}" />
+                                        <TextBox x:Name="UnicodeBox" Grid.Column="1" TextChanged="OnUnicodeText" />
+                                    </Grid>
+                                    <TextBlock Text="常用符号（点击插入到上方输入框）"
+                                               Style="{StaticResource FieldLabel}" />
+                                    <ItemsControl x:Name="UnicodePanel" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 右栏：实时预览 -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="10">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="实时预览" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="LoadedCount" Grid.Column="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- 列头 -->
+                    <Grid Grid.Row="1" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="原名" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="→" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="新名" FontWeight="SemiBold" />
+                    </Grid>
+
+                    <ListView x:Name="PreviewList" Grid.Row="2" SelectionMode="None" IsItemClickEnabled="False"
+                              ItemTemplate="{StaticResource PreviewRowTemplate}" />
+
+                    <StackPanel Grid.Row="3" Spacing="8">
+                        <Button x:Name="ApplyBtn" HorizontalAlignment="Stretch" Click="OnApply" IsEnabled="False">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE8FB;" FontSize="14" />
+                                <TextBlock Text="应用重命名" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="ResultText" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <InfoBar x:Name="PageInfo" Grid.Row="2" IsOpen="False" IsClosable="True" />
+    </Grid>
+</Page>
