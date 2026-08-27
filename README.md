@@ -13,6 +13,7 @@
 
 - [✨ 功能特性](#-功能特性)
 - [🖥️ 界面模块](#️-界面模块)
+- [📥 环境依赖与安装](#-环境依赖与安装)
 - [🚀 安装使用](#-安装使用)
 - [🔧 从源码构建](#-从源码构建)
 - [🏗️ 技术架构](#️-技术架构)
@@ -58,6 +59,34 @@
 | **设备** | 查看/刷新本地、ADB、WPD 设备列表 |
 | **设置** | 应用外观、WPD 开关、减少动效、日志配置 |
 | **日志** | 应用内日志查看器，便于排查问题 |
+
+---
+
+## 📥 环境依赖与安装
+
+> 以下环境按需安装。运行程序（最终用户）与从源码构建（开发者）所需环境不同，请对照选择。
+
+### 🖥️ 运行环境（最终用户）
+
+| 组件 | 是否必需 | 说明 | 下载链接 |
+|------|---------|------|---------|
+| **Windows 10/11** | ✅ 必需 | 64 位系统，需 **Windows 10 1809（1809）及以上** | — |
+| **FastTransfer 自包含版** | ✅ 必需 | Releases 的 `FastTransfer_v2.0.0.zip` 已内置 Windows App SDK 运行时，**解压即用，无需单独安装** | [Releases](https://github.com/Yichenlemon/FastTransfer/releases) |
+| **Windows App SDK 1.8 运行时** | ⚠️ 按需 | 仅当使用**框架依赖版**（`publish_release` 中 23KB 启动器）时才需安装；自包含版无需 | [下载 Windows App SDK 运行时](https://aka.ms/windowsappsdk/1.8/runtime/win-x64) |
+| **Android Platform Tools (ADB)** | ⚠️ 按需 | 仅需向 **Android 设备**传输文件时安装，提供 `adb` 命令 | [下载 Platform Tools](https://developer.android.com/tools/releases/platform-tools) |
+
+### 🛠️ 开发构建环境（开发者 / 从源码编译）
+
+| 组件 | 是否必需 | 说明 | 下载链接 |
+|------|---------|------|---------|
+| **.NET 8 SDK** | ✅ 必需 | 编译与发布本项目的 .NET 运行时/工具链 | [下载 .NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) |
+| **Windows App SDK 1.8** | ✅ 必需 | WinUI 3 应用框架，提供界面控件与运行时 | [Windows App SDK 文档](https://learn.microsoft.com/windows/apps/windows-app-sdk/) |
+| **Visual Studio 2022** | ✅ 推荐 | 含「.NET 桌面开发」与「Windows 应用 SDK」工作负载，提供 WinUI 设计器与调试 | [下载 Visual Studio 2022](https://visualstudio.microsoft.com/) |
+| **Windows SDK** | ✅ 必需 | 目标平台 `net8.0-windows10.0.19041.0` 所需的 Windows SDK | [下载 Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/) |
+| **Git** | ⚠️ 可选 | 克隆仓库、参与协作 | [下载 Git](https://git-scm.com/) |
+| **Android Studio / Android SDK** | ⚠️ 可选 | 仅当需要完整 ADB 调试环境时 | [下载 Android Studio](https://developer.android.com/studio) |
+
+> **提示**：安装 Visual Studio 2022 时，在「单个组件」勾选 **Windows 应用 SDK（Windows App SDK）** 与 **.NET 8.0 SDK** 即可满足 WinUI 3 开发需求。
 
 ---
 
