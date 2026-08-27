@@ -1,0 +1,127 @@
+<Application
+    x:Class="FastTransfer.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ================= 主题色板（标准 WinUI3 蓝色系） ================= -->
+            <Color x:Key="AccentBlue">#0078D4</Color>
+            <Color x:Key="AccentBlueLight">#4A9FE7</Color>
+            <Color x:Key="AccentBlueDark">#005A9E</Color>
+            <Color x:Key="OkGreen">#2FA96B</Color>
+            <Color x:Key="ErrRed">#E5484D</Color>
+            <Color x:Key="WarnAmber">#E8A13D</Color>
+
+            <!-- ================= 标准 WinUI3 强调色画刷 ================= -->
+            <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentBlue}" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentBlueLight}" />
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentBlueDark}" />
+            <SolidColorBrush x:Key="OkGreenBrush" Color="{StaticResource OkGreen}" />
+            <SolidColorBrush x:Key="ErrRedBrush" Color="{StaticResource ErrRed}" />
+            <SolidColorBrush x:Key="WarnAmberBrush" Color="{StaticResource WarnAmber}" />
+
+            <!-- ================= 通用文本样式 ================= -->
+            <Style x:Key="PageTitleText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontFamily" Value="Segoe UI Variable Display" />
+            </Style>
+            <Style x:Key="PageSubtitleText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="SectionTitleText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="LabelText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- ================= 卡片 ================= -->
+            <Style x:Key="CardBorder" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="14" />
+            </Style>
+            <Style x:Key="CardBorderSubtle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="12" />
+            </Style>
+
+            <!-- ================= 标准着重按钮（固定蓝色，不跟随系统主题色） ================= -->
+            <Style x:Key="AccentButtonStyle" TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Padding" Value="16,6" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Border x:Name="Root"
+                                        Background="{StaticResource AccentBrush}"
+                                        CornerRadius="{TemplateBinding CornerRadius}">
+                                    <ContentPresenter x:Name="Content"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Foreground="White"
+                                                      TextWrapping="NoWrap" />
+                                </Border>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{StaticResource AccentHoverBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{StaticResource AccentPressedBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.4" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ================= 幽灵按钮（次要点） ================= -->
+            <Style x:Key="SoftButtonStyle" TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Padding" Value="14,6" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            </Style>
+
+            <!-- ================= 列表行图标徽章 ================= -->
+            <Style x:Key="IconBadge" TargetType="Border">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

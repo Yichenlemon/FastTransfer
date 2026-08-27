@@ -1,0 +1,19 @@
+## .NET build artifacts
+bin/
+obj/
+*.user
+
+## Publish / release output
+publish/
+publish_release/
+*.zip
+*.exe
+
+## IDE
+.vs/
+.idea/
+*.suo
+
+## Logs
+logs/
+*.log
