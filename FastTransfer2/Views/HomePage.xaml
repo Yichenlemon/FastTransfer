@@ -1,0 +1,63 @@
+<Page
+    x:Class="FastTransfer.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="12">
+            <TextBlock Text="首页" Style="{StaticResource TitleTextBlockStyle}" />
+
+            <!-- 概览统计卡片 -->
+            <Grid ColumnSpacing="12" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="传输记录" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="StatTransfers" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="索引条目" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="StatIndex" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="工作流" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="StatWorkflows" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="书签" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="StatBookmarks" FontSize="28" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 最近传输 -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="最近传输" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView x:Name="RecentList" MaxHeight="260" SelectionMode="None" />
+                </StackPanel>
+            </Border>
+
+            <!-- 最近使用 -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="最近使用路径" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView x:Name="RecentPaths" MaxHeight="200" SelectionMode="None" />
+                </StackPanel>
+            </Border>
+
+            <InfoBar x:Name="HomeInfo" IsOpen="False" Severity="Error" IsClosable="True" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

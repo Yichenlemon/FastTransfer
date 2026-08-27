@@ -1,0 +1,46 @@
+<Page
+    x:Class="FastTransfer.Views.FileManagerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:FastTransfer.Views"
+    mc:Ignorable="d">
+
+    <Page.Resources>
+        <MenuFlyout x:Key="TabContextMenu">
+            <MenuFlyoutItem Text="关闭其他标签" Click="OnCloseOtherTabs" />
+            <MenuFlyoutItem Text="关闭全部标签" Click="OnCloseAllTabs" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="新建标签" Click="OnNewTabButton" />
+        </MenuFlyout>
+    </Page.Resources>
+
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="文件管理器（多标签）" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="每个标签为独立双栏浏览器：可多开目录、关闭标签；标签头显示当前目录名。"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- 多标签容器：每个标签内容为 FileBrowserFrame。文档式标签默认支持拖拽重排；
+             不启用 CanTearOutTabs（WinUI 已知闪烁 bug microsoft-ui-xaml#10155，官方也避用）。 -->
+        <TabView x:Name="Tabs" Grid.Row="1"
+                 TabWidthMode="SizeToContent"
+                 IsAddTabButtonVisible="True"
+                 CanDragTabs="True"
+                 CanReorderTabs="True"
+                 AllowDropTabs="True"
+                 AddTabButtonClick="OnAddTabClick"
+                 TabCloseRequested="OnTabCloseRequested">
+            <TabView.TabStripHeader>
+                <Button Content="新建标签" Click="OnNewTabButton" Margin="4,0,0,0" />
+            </TabView.TabStripHeader>
+        </TabView>
+    </Grid>
+</Page>

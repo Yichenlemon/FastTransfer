@@ -1,0 +1,105 @@
+<Page
+    x:Class="FastTransfer.Views.DevicesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题与操作 -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="设备与连接" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="真实枚举 ADB 与 MTP 设备，管理别名、传输方式与容量。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- 命令行 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+            <Button x:Name="RefreshBtn" Style="{StaticResource AccentButtonStyle}" Content="刷新设备" Click="OnRefresh" />
+            <ToggleSwitch x:Name="MtpSwitch" Header="启用 MTP" OnContent="开" OffContent="关"
+                          IsOn="{x:Bind AppSettingsCurrent.EnableMtp, Mode=OneWay}" Toggled="OnMtpToggled"
+                          VerticalAlignment="Center" />
+        </StackPanel>
+
+        <InfoBar x:Name="DeviceInfo" Grid.Row="2" IsOpen="False" IsClosable="True" />
+
+        <!-- 左：设备列表 -->
+        <Grid Grid.Row="3" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="设备列表" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,0,0,8" />
+                    <ListView x:Name="DeviceList" Grid.Row="1" SelectionMode="Single"
+                              SelectionChanged="OnSelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Padding="4,6" Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                                        <Border Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                                                CornerRadius="8" Padding="8,2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding TransportLabel}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                       Style="{StaticResource CaptionTextBlockStyle}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SubText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding StatusText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Style="{StaticResource CaptionTextBlockStyle}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- 右：详情 -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource Card}" Margin="0">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="DetailTitleText" Text="未选择设备" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock x:Name="NoSelectionText" Text="从列表中选择设备查看详情。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                        <StackPanel x:Name="DetailPanel" Visibility="Collapsed" Spacing="12">
+                            <TextBox x:Name="AliasBox" Header="别名" PlaceholderText="显示时优先使用别名" />
+                            <Button Content="保存别名" Click="OnSaveAlias" HorizontalAlignment="Left" />
+
+                            <ComboBox x:Name="TransportBox" Header="标记传输方式" HorizontalAlignment="Left" MinWidth="180" SelectionChanged="OnTransportChanged" />
+                            <Button Content="保存传输方式" Click="OnSaveTransport" HorizontalAlignment="Left" />
+
+                            <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8" Padding="12">
+                                <StackPanel Spacing="6">
+                                    <TextBlock x:Name="SerialText" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="ChannelText" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    <TextBlock x:Name="CapacityText" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    <TextBlock x:Name="RootPathText" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="StatusDetailText" Style="{StaticResource CaptionTextBlockStyle}" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="SendBtn" Content="发送到此设备" Click="OnSend" />
+                            <TextBlock Text="经 ADB 真实 push 本地文件到设备存储根目录（MTP/本机不适用）。"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>
