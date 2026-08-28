@@ -54,3 +54,6 @@ Desktop.ini
 # Serilog logs
 logs/
 app-*.log
+
+# Wiki temp clone
+_wiki_tmp/

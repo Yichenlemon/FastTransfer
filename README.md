@@ -1,215 +1,178 @@
-# FastTransfer 跨设备文件传输工具
+# ⚡ FastTransfer — 让文件传输不再是一种折磨
 
-> **About** — FastTransfer 是一款基于 **WinUI 3 (Windows App SDK)** 的现代化跨设备文件传输工具，面向需要在 **Windows、Android（ADB）与移动存储设备（WPD/MTP）** 之间高效传输文件的用户。除了高性能传输，还集成了全局文件搜索、批量重命名与可视化自动化工作流引擎，让日常文件管理一步到位。
+> **"手机里的照片/电脑里的项目/硬盘里的小电影，传个东西而已，凭什么要折腾一晚上？"**
 
-![平台](https://img.shields.io/badge/Platform-Windows%2010%201804+-%230078D4)
-![框架](https://img.shields.io/badge/WinUI-3%20(Windows%20App%20SDK%201.8)-%230078D4)
-![语言](https://img.shields.io/badge/C%23-.NET%208-blue)
-![版本](https://img.shields.io/badge/version-v2.0.0-brightgreen)
+FastTransfer 就是为了终结这种痛苦而生的。它是一个浑身充满干劲的 **WinUI 3 桌面工具**，能让你在 **Windows · Android · 移动硬盘** 之间一键穿越，顺带把全局搜索、批量改名的活儿全包了。
 
----
+就算你什么都不懂，双击即用，剩下的交给它。
 
-## 📖 目录
+<p align="center">
+  <!-- 徽章 -->
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%201804+-%230078D4" alt="Platform" />
+  <img src="https://img.shields.io/badge/WinUI-3%20(Windows%20App%20SDK%201.8)-%230078D4" alt="WinUI" />
+  <img src="https://img.shields.io/badge/C%23-.NET%208-blue" alt=".NET" />
+  <img src="https://img.shields.io/badge/version-v2.0.0-brightgreen" alt="version" />
+  <img src="https://img.shields.io/badge/license-reserved-red" alt="license" />
+</p>
 
-- [✨ 功能特性](#-功能特性)
-- [🖥️ 界面模块](#️-界面模块)
-- [📥 环境依赖与安装](#-环境依赖与安装)
-- [🚀 安装使用](#-安装使用)
-- [🔧 从源码构建](#-从源码构建)
-- [🏗️ 技术架构](#️-技术架构)
-- [📂 目录结构](#-目录结构)
-- [⚠️ 系统要求与已知限制](#️-系统要求与已知限制)
-- [📜 版本历史](#-版本历史)
-- [👥 Contributors](#-contributors)
-- [📄 许可](#-许可)
-
----
-
-## ✨ 功能特性
-
-| 模块 | 状态 | 说明 |
-|------|------|------|
-| 🚀 传输引擎 | ✅ 完成 | 支持 **ADB**（Android，多设备并发 + tar 流式）、**WPD/MTP**（独立 STA 线程防崩溃）、**本地** 三通道；实时进度、可中断、断点续传、看门狗超时处理 |
-| 🗂️ 双栏文件管理器 | ✅ 完成 | 多标签页、会话持久化、快速访问/收藏/最近、拖拽调整列宽、右键菜单（复制/剪切/删除/属性）、ZIP 压缩/解压、导出分析、符号链接识别 |
-| 🔍 全局搜索 | ✅ 完成 | 多线程 FTS5 全文索引、实时进度条、设备过滤、增量续传、可取消/终止/清除 |
-| ✏️ 批量重命名 | ✅ 完成 | 多规则栈、正则替换、扩展名过滤、递归子目录、冲突处理、拖拽排序规则、实时预览 |
-| 🤖 自动化工作流 | ✅ 完成 | 可视化画布编排：触发器（手动/定时/文件变化/设备插拔/启动/轮询）+ 动作序列（传输/同步/重命名/整理/校验/通知/报告） |
-| ⚙️ 高可靠性 | ✅ 完成 | 统一日志（Serilog 落盘 + 应用内查看器）、SQLite 持久化、全局 try-catch 错误防护 |
-
-### 传输引擎（三通道）
-
-- **ADB 通道**：通过 `adb -s <serial>` 独立进程实现多设备并发，避免 USB 总线争用；大文件夹/大量小文件采用 **tar 流式传输**，避免逐文件往返开销。
-- **WPD/MTP 通道**：所有 COM 调用在专用 STA 线程执行，杜绝跨线程内存访问违规；支持开关以规避系统级崩溃。
-- **本地通道**：多线程并行复制，支持断点续传与冲突策略选择。
+<p align="center">
+  <a href="#-它可以帮你"><strong>✨ 它可以帮你</strong></a> ·
+  <a href="#-瞬间上手"><strong>⚡ 瞬间上手</strong></a> ·
+  <a href="#-就像玩一个游戏"><strong>🎮 就像玩一个游戏</strong></a> ·
+  <a href="#-开发者的圣地"><strong>🛠️ 开发者的圣地</strong></a> ·
+  <a href="#-从0到1跑起来"><strong>🥚 从0到1跑起来</strong></a> ·
+  <a href="#-内部长什么样"><strong>🔬 内部长什么样</strong></a> ·
+  <a href="#-知无不言"><strong>💬 知无不言</strong></a> ·
+  <a href="#-版本进化史"><strong>📜 版本进化史</strong></a>
+</p>
 
 ---
 
-## 🖥️ 界面模块
+## ✨ 它可以帮你
 
-程序启动后通过**左侧导航栏**切换各功能模块：
+| 场景 | 别逼我 | 有了它 |
+|------|--------|--------|
+| 📱 手机 → 电脑 | "传个照片，数据线都插秃了" | 插线即认，拖一下就过 |
+| 📁 一堆小文件 | "几千个小文件，传到天荒地老" | **tar 流式打包**，秒传 |
+| 🔍 找文件 | "这玩意儿到底放哪个盘了？" | 建一次索引，**几秒搜全网** |
+| ✏️ 改文件名 | "100 张图要加序号，手要断" | 规则栈批量改，还能后悔 |
+| 🤖 重复劳动 | "每天都要手动同步一次" | **设置个工作流，全自动** |
 
-| 页面 | 功能 |
-|------|------|
-| **首页** | 概览、最近传输记录、快捷入口 |
-| **传输** | 选择源/目标设备与通道，执行文件传输，查看实时进度 |
-| **文件管理器** | 双栏浏览本地/设备文件，多标签页，右键操作，ZIP 压缩 |
-| **全局搜索** | 建立索引后按文件名/内容全局检索，支持设备过滤与实时进度 |
-| **批量重命名** | 按规则栈批量重命名，正则替换，递归子目录，实时预览 |
-| **自动化工作流** | 画布式编排触发器与动作序列，实现全自动任务 |
-| **设备** | 查看/刷新本地、ADB、WPD 设备列表 |
-| **设置** | 应用外观、WPD 开关、减少动效、日志配置 |
-| **日志** | 应用内日志查看器，便于排查问题 |
-
----
-
-## 📥 环境依赖与安装
-
-> 以下环境按需安装。运行程序（最终用户）与从源码构建（开发者）所需环境不同，请对照选择。
-
-### 🖥️ 运行环境（最终用户）
-
-| 组件 | 是否必需 | 说明 | 下载链接 |
-|------|---------|------|---------|
-| **Windows 10/11** | ✅ 必需 | 64 位系统，需 **Windows 10 1809（1809）及以上** | — |
-| **FastTransfer 自包含版** | ✅ 必需 | Releases 的 `FastTransfer_v2.0.0.zip` 已内置 Windows App SDK 运行时，**解压即用，无需单独安装** | [Releases](https://github.com/Yichenlemon/FastTransfer/releases) |
-| **Windows App SDK 1.8 运行时** | ⚠️ 按需 | 仅当使用**框架依赖版**（`publish_release` 中 23KB 启动器）时才需安装；自包含版无需 | [下载 Windows App SDK 运行时](https://aka.ms/windowsappsdk/1.8/runtime/win-x64) |
-| **Android Platform Tools (ADB)** | ⚠️ 按需 | 仅需向 **Android 设备**传输文件时安装；只需其中的 **`adb.exe`**，无需 Android Studio | [下载 Platform Tools](https://developer.android.com/tools/releases/platform-tools)（或联网搜索「adb 下载」安装） |
-
-### 🛠️ 开发构建环境（开发者 / 从源码编译）
-
-| 组件 | 是否必需 | 说明 | 下载链接 |
-|------|---------|------|---------|
-| **.NET 8 SDK** | ✅ 必需 | 编译与发布本项目的 .NET 运行时/工具链 | [下载 .NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) |
-| **Windows App SDK 1.8** | ✅ 必需 | WinUI 3 应用框架，提供界面控件与运行时 | [Windows App SDK 文档](https://learn.microsoft.com/windows/apps/windows-app-sdk/) |
-| **Visual Studio 2022** | ✅ 推荐 | 含「.NET 桌面开发」与「Windows 应用 SDK」工作负载，提供 WinUI 设计器与调试 | [下载 Visual Studio 2022](https://visualstudio.microsoft.com/) |
-| **Windows SDK** | ✅ 必需 | 目标平台 `net8.0-windows10.0.19041.0` 所需的 Windows SDK | [下载 Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/) |
-| **Git** | ⚠️ 可选 | 克隆仓库、参与协作 | [下载 Git](https://git-scm.com/) |
-
-> **提示**：安装 Visual Studio 2022 时，在「单个组件」勾选 **Windows 应用 SDK（Windows App SDK）** 与 **.NET 8.0 SDK** 即可满足 WinUI 3 开发需求。
+**它的绝活：**
+- 🚀 **三通道传输**：本地 / ADB(Android) / MTP(硬盘·U盘·相机)，一个工具全搞定
+- 📊 **实时进度**：传了多少、剩多少、多快，一目了然
+- ⏸️ **随时中断**：想暂停就暂停，想继续就继续，还能断点续传
+- 🗂️ **双栏管理器**：左边手机右边电脑，多标签页，还能右键压缩 ZIP
 
 ---
 
-## 🚀 安装使用
+## ⚡ 瞬间上手
 
-从 **Releases** 下载 `FastTransfer_v2.0.0.zip`，解压后运行 `FastTransfer.exe` 即可。
+1. 去 **[Releases](https://github.com/Yichenlemon/FastTransfer/releases)** 下载 `FastTransfer_v2.0.0.zip`
+2. 解压，双击 `FastTransfer.exe`
+3. **完事。** 真这么简单——自包含版连运行时都帮你打包好了，**免安装，绿色便携**。
 
-**特点：**
-- 自包含 Windows App SDK 运行时，**免安装**，解压即用
-- 绿色便携，不写入系统注册表服务
+> 🌱 想连 Android 设备？插上手机、开 USB 调试，系统里有 `adb` 就行（[Platform Tools](https://developer.android.com/tools/releases/platform-tools) 里那一个 `adb.exe`，足够）。又想去搜个独立 adb，也行。
 
-**前置依赖（按需）：**
-- 传输到 Android 设备需系统已安装 [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)（`adb` 可用）
-- Windows 10 1809+（64 位）
+**系统要求：** Windows 10 1809+（64 位）· 建议 4GB 内存
 
 ---
 
-## 🔧 从源码构建
+## 🎮 就像玩一个游戏
+
+FastTransfer 不只"能用"，它**好玩**：
+
+- 🕹️ **拖拽互传**：文件在双栏之间拖来拖去，就像在玩"搬家小游戏"
+- 🧩 **自动化工作流画布**：把「定时触发」拖到画布，连上「文件传输」「打包」「报告」，一条流水线就拼好了——**你的电脑从此开始自己干活**
+- 🔀 **规则拖拽排序**：改名规则想怎么排怎么排，用鼠标拖
+- 🔔 **实时反馈**：进度条、状态提示、InfoBar 通知，绝不让你干等
+
+**自动化工作流能触发：** 手动 / 定时 / 文件夹变动 / 设备插拔 / 应用启动 / 轮询
+**能执行的动作：** 传输 / 同步 / 重命名 / 整理 / 备份校验 / 控制流 / 设备操作 / 通知 / 报告
+
+---
+
+## 🛠️ 开发者的圣地
+
+技术栈干净利落，看名字就懂，改起来不怵：
+
+```
+FastTransfer2/
+├── Models/     # 数据模型（设备/文件/工作流）
+├── Services/   # 核心服务（传输/搜索/重命名/工作流/日志/数据库）
+├── Providers/  # 传输通道（Local/Adb/Wpd）
+└── Views/      # 页面（文件管理器/搜索/重命名/工作流/设置）
+```
+
+- 🧊 **框架**：WinUI 3 / Windows App SDK 1.8 · C# / .NET 8
+- 🗄️ **存储**：SQLite（含 **FTS5 全文索引**，搜文件飞快）
+- 🪵 **日志**：Serilog（落盘 + 应用内查看器）
+- 🌍 **多设备并发**：每个 ADB 设备走独立进程 `adb -s <serial>`，不抢带宽
+- 🔒 **防崩溃**：WPD 的 COM 调用全部在专用 STA 线程跑，杜绝内存访问违规
+
+---
+
+## 🥚 从0到1跑起来
 
 ```bash
-# 前置：安装 .NET 8 SDK + Windows App SDK 工作负载
+# 前置：装 .NET 8 SDK，以及 Visual Studio 2022 的「.NET 桌面 + Windows App SDK」工作负载
 
 # 调试构建
 dotnet build -c Debug -p:Platform=x64
 
-# 发布（自包含发布目录）
+# 发布
 dotnet publish -c Release -p:Platform=x64 -o publish_release
 ```
 
-> **说明**：受 Windows App SDK 框架限制，无法打包成单一 exe，需以文件夹形式分发（自包含运行时已包含，无需额外安装）。
+> ⚠️ **顺手提醒**：受 Windows App SDK 约束，本项目以**文件夹形式**分发（自包含运行时已植入，无需额外装）。别幻想一个 exe 打天下了，WinUI 3 暂时做不到，我们也没办法偷工减料。
+
+**完整环境清单**（运行 vs 开发，都列好了链接）：
+- 🖥️ **运行**：Windows 10 1809+ · 自包含版（免装）· Windows App SDK 1.8（仅框架依赖版需装 · [链接](https://aka.ms/windowsappsdk/1.8/runtime/win-x64)）· adb（可选 · [链接](https://developer.android.com/tools/releases/platform-tools)）
+- 🛠️ **开发**：.NET 8 SDK · [VS2022](https://visualstudio.microsoft.com/) · [Windows SDK](https://developer.microsoft.com/windows/downloads/windows-sdk/) · Git（可选）
 
 ---
 
-## 🏗️ 技术架构
+## 🔬 内部长什么样
 
 ```
 ┌─────────────────────────────────────────────┐
-│               WinUI 3 界面层                 │
-│  MainWindow · FileManager · Search · 等页面  │
+│           🎨 WinUI 3 界面层                  │
+│    文件管理器 · 传输 · 搜索 · 工作流 …       │
 └──────────────┬──────────────────────────────┘
                ▼
 ┌─────────────────────────────────────────────┐
-│              服务层 Services                 │
-│ TransferEngine · SearchIndex · RenameEngine │
-│ WorkflowEngine · DeviceService · Database   │
+│           ⚙️ 服务层                          │
+│  TransferEngine · SearchIndex · Workflow    │
+│  RenameEngine · DeviceService · Database    │
 └──────────────┬──────────────────────────────┘
                ▼
 ┌─────────────────────────────────────────────┐
-│           传输通道 Providers                 │
-│   LocalProvider · AdbProvider · WpdProvider │
+│          🚚 传输通道 Providers                │
+│    LocalProvider · AdbProvider · WpdProvider │
 └─────────────────────────────────────────────┘
 ```
 
-- **框架**：WinUI 3 / Windows App SDK 1.8
-- **语言**：C# / .NET 8（`net8.0-windows10.0.19041.0`）
-- **数据库**：SQLite（Microsoft.Data.Sqlite + FTS5 全文索引）
-- **日志**：Serilog
-- **设备访问**：ADB 命令行 / WPD·MTP（Device.Interop COM）
+---
+
+## 💬 知无不言
+
+有问题、有想法、想吐槽？
+
+- ❓ 使用问题 → **[Discussions](https://github.com/Yichenlemon/FastTransfer/discussions)** 聊聊
+- 🐛 提 Bug / 💡 提需求 → **[Issues](https://github.com/Yichenlemon/FastTransfer/issues)**
+- 🤝 想贡献代码 → 看 [CONTRIBUTING.md](CONTRIBUTING.md)，附赠 [good first issue](https://github.com/Yichenlemon/FastTransfer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 ---
 
-## 📂 目录结构
+## 📜 版本进化史
 
-```
-FastTransfer2/
-├── App.xaml · MainWindow.xaml     # 应用入口与主框架
-├── Program.cs                     # 入口 + 运行时检测
-├── Models/                        # 数据模型（Device/FileEntry/Workflow 等）
-├── Services/                      # 核心服务（传输/搜索/重命名/工作流/日志/数据库）
-├── Providers/                     # 传输通道实现（Local/Adb/Wpd）
-├── Views/                         # 页面（文件管理器/搜索/重命名/工作流/设置等）
-├── Assets/                        # 图标资源
-├── tools/                         # 辅助脚本（图标生成等）
-└── docs/                          # 设计文档
-```
+| 版本 | 状态 | 一句话 |
+|------|------|--------|
+| **v2.0.0** | ✅ **Latest** | 完全重铸：三通道传输 + FTS5 搜索 + 工作流画布 + 批量重命名，又快又稳 |
+| **v1.0.0** | 🔄 Pre-release | 初代：能传文件、能管理设备，简单却不失灵魂 |
 
----
-
-## ⚠️ 系统要求与已知限制
-
-**系统要求**
-- Windows 10 1809+（64 位）
-- 建议 4GB 以上内存（全局索引大目录时）
-
-**已知限制**
-- Windows App SDK 框架限制：无法打包成单个 exe，需以文件夹形式分发
-- ADB 传输需系统已安装 Android Platform Tools
-- 全局搜索首次建索引较慢（属正常，支持增量续传与终止）
-
----
-
-## 📜 版本历史
-
-> **Latest** 为 **v2.0.0**（master 分支），v1 作为历史存档标记为 **Pre-release**（预发布）。
-
-| 版本 | 分支 / Tag | Release 状态 | 说明 |
-|------|-----------|--------------|------|
-| **v2.0.0** | `master` | ✅ Latest（正式版） | 全新重构版：WinUI 3 现代化界面、三通道传输引擎、可视化自动化工作流、FTS5 全局搜索、增强批量重命名 |
-| **v1.0.0** | `v1` / `v1.0.0` | 🔄 Pre-release（存档） | 初代版本：基础跨设备传输、MTP/ADB 支持、简单文件管理、自动化服务 |
-
-> v1 源码保留在 [v1 分支](https://github.com/Yichenlemon/FastTransfer/tree/v1)，Release 位于 [v1.0.0](https://github.com/Yichenlemon/FastTransfer/releases/tag/v1.0.0)。
-
-**v1 → v2 主要变化**：三通道传输引擎（ADB 多设备并发 + tar 流式、WPD 独立 STA 线程、断点续传）、双栏多标签文件管理器、多线程 FTS5 全局搜索、增强批量重命名、可视化自动化工作流画布、自包含免安装打包。详细对比见 [Releases 说明](https://github.com/Yichenlemon/FastTransfer/releases/tag/v2.0.0)。
+📦 **Release 下载**：[v2.0.0](https://github.com/Yichenlemon/FastTransfer/releases/tag/v2.0.0)（最新）· [v1.0.0](https://github.com/Yichenlemon/FastTransfer/releases/tag/v1.0.0)（初代存档）
 
 ---
 
 ## 👥 Contributors
 
-感谢以下贡献者让 FastTransfer 变得更好：
+<p align="center">
+  <a href="https://github.com/Yichenlemon">
+    <img src="https://avatars.githubusercontent.com/u/51016899?s=96&v=4" width="64" height="64" alt="Yichenlemon" />
+  </a>
+</p>
 
-<!-- readme: contributors -start -->
+- **[Yichenlemon](https://github.com/Yichenlemon)** — 作者 / 主程 / 产品经理 / 客服（一人成军 🪖）
 
-<a href="https://github.com/Yichenlemon">
-  <img src="https://avatars.githubusercontent.com/u/Yichenlemon?s=64" width="48" height="48" alt="Yichenlemon" title="Yichenlemon" />
-</a>
-
-<!-- readme: contributors -end -->
-
-- **[Yichenlemon](https://github.com/Yichenlemon)** — 项目作者 / 开发维护
-
-欢迎通过 [Issue](https://github.com/Yichenlemon/FastTransfer/issues) 或 [Pull Request](https://github.com/Yichenlemon/FastTransfer/pulls) 参与贡献。
+Stars ⭐、PR 🤝、Issue 🐛 和一句"挺好用"，都是对我最好的支持。
 
 ---
 
 ## 📄 许可
 
-保留所有权利。© 2026 FastTransfer
+保留所有权利。© 2026 FastTransfer · 用爱发电 ⚡
+
+---
+
+> *"Make file transfer great again."* — 你根本不用记这句话，直接去 [下个 Release](https://github.com/Yichenlemon/FastTransfer/releases) 用就完了。
